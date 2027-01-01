@@ -91,7 +91,7 @@ def test_readme_onion_structure_negligible_on_ba_and_barbell():
 
 
 def test_readme_bypass_alpha_mean_is_reliably_worse_across_samples():
-    """README: "Bypass verschlechtert alpha* VERLAESSLICH im Mittel ... je nach Stichprobe etwa +0.9 bis +2.8" (delta = alpha_nachher - alpha_vorher, hoeher = schlechter). Hier mit einer eigenen,
+    """README: Bypass verschlechtert alpha* im Mittel (die README-Zahlen prüft tests/test_limits.py; delta = alpha_nachher - alpha_vorher, hoeher = schlechter). Hier zusätzlich mit einer eigenen,
     unabhaengigen Stichprobe nachgerechnet (andere Seeds als in test_evaluation.py, um keinen Zufallstreffer zu verifizieren)."""
     deltas = []
     for i in range(20):

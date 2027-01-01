@@ -77,8 +77,8 @@ def _alpha_deltas(strategy, instances):
 
 def test_critical_tolerance_after_bypass_hardening_is_reliably_worse_on_average():
     """Ehrlicher, ueberraschender Befund (Vormessung, mehrere unabhaengige Stichproben zu je 24-80 Instanzen, 2026-09-27): Bypass - die einzige Strategie, die GEZIELT die hoechstbelastete Kante
-    angreift - verschlechtert die kritische Toleranz alpha* im Mittel VERLAESSLICH (delta = alpha*_nachher - alpha*_vorher konstant deutlich POSITIV = groesser = verwundbarer, in jeder Stichprobe
-    zwischen +1.6 und +5.2). Der gezielte Umweg um die staerkste Kante herum verschiebt den Ort des hoechsten Lastknotens oft an eine STRUKTURELL SCHLECHTERE Stelle, statt die Kaskaden-Anfaelligkeit
+    angreift - verschlechtert die kritische Toleranz alpha* im Mittel VERLAESSLICH (delta = alpha*_nachher - alpha*_vorher konstant deutlich POSITIV = groesser = verwundbarer, in der README-Stichprobe
+    +1.2 bei 24 und +1.9 bei 80 Instanzen, s. tests/test_limits.py). Der gezielte Umweg um die staerkste Kante herum verschiebt den Ort des hoechsten Lastknotens oft an eine STRUKTURELL SCHLECHTERE Stelle, statt die Kaskaden-Anfaelligkeit
     zu senken - ein Gegenbeispiel zur naheliegenden Annahme, dass die "smarteste" Strategie automatisch auch die beste ist. Der Schwellenwert unten ist bewusst deutlich UNTER den tatsaechlich
     gemessenen Mittelwerten, um auf dieser kleineren CI-Stichprobe nicht flaky zu sein, waehrend er trotzdem zuverlaessig anschlaegt, sollte sich dieses (durchaus ueberraschende) Verhalten
     grundlegend aendern."""

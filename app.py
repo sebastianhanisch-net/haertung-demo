@@ -44,7 +44,7 @@ def _german(x):
 
 
 def _fmt_alpha(a):
-    return f"{a:.2f}" if a is not None else "n/a"
+    return f"{a:.2f}" if a is not None else f"> {max(C.ALPHA_SWEEP):g}"
 
 
 st.title("🔧 Kritische Knoten härten")
@@ -52,14 +52,14 @@ st.markdown(
     """
 **Zehntes Stück der Graphen-und-Netzwerke-Reihe**, ein Zusammenfluss aus Zentralität (Stück 6), Robustheit (Stück 8) und Kaskaden/Ausbreitung (Stück 9): bisher wurde nur GEMESSEN, wie
 verwundbar ein Netz ist - jetzt geht es darum, mit einem begrenzten Härtungsbudget B (zusätzliche Kanten) etwas dagegen zu tun. Drei Strategien: **Zufällig** (B zufällige neue Kanten),
-**Kritische-Kante-Bypass** (wiederholt die aktuell am stärksten belastete Kante finden und einen Umweg drumherum bauen) und **Schneider u. a. 2011** (Kanten-Doppeltausch, aber nur akzeptiert,
+**Kritische-Kante-Bypass** (wiederholt die aktuell am stärksten belastete Kante finden und einen Umweg drumherum bauen) und ein Tausch **in Anlehnung an Schneider u. a. 2011** (Kanten-Doppeltausch, aber nur akzeptiert,
 wenn er den Robustheitsindex R verbessert - ein gradfolgen-erhaltender Hill-Climb, PNAS 108(10), 3838-3841). Gemessen wird die Verbesserung in R, kritischer Toleranz α\\* und Epidemieschwelle
 β_c - UND, als Zusatzbefund, ob Schneiders Optimierung eine "Zwiebelstruktur" erzeugt (Wu & Holme 2011, Phys. Rev. E 84, 026106).
 """
 )
 st.caption(
     "Kind der Zentralität-, Robustheits- und Kaskaden-Demo (Stücke 6, 8, 9 der Graphen-und-Netzwerke-Reihe). Der Barbell zeigt den dramatischsten Lehrbuchfall: schon EINE Bypass-Kante um die "
-    "Brücke herum beseitigt die Brücke (der Knoten an ihrem Ende bleibt eine Schwachstelle, Schritt 4)."
+    "Brücke herum beseitigt die Brücke (bei B=1 bleibt der Knoten an ihrem Ende eine Schwachstelle, Schritt 4)."
 )
 
 with st.expander("So funktioniert die Messung", expanded=True):
@@ -68,9 +68,9 @@ with st.expander("So funktioniert die Messung", expanded=True):
 1. **Zufällig** (`harden_random`): bis zu B neue Kanten zwischen zufälligen, noch nicht benachbarten Knotenpaaren - die naive Referenz ohne jedes Strukturwissen.
 2. **Kritische-Kante-Bypass** (`harden_critical_bypass`): B mal wiederholen - die aktuell am stärksten belastete Kante (Kanten-Betweenness, Brandes) finden und einen Umweg über einen Nachbarn
    hinzufügen, der sie entlastet, ohne sie zu entfernen.
-3. **Schneider u. a. 2011** (`harden_schneider`, PNAS 108(10), 3838-3841): ein Kanten-Doppeltausch wie das Konfigurationsmodell (Stück 7), aber NUR akzeptiert, wenn er den Robustheitsindex R
-   (Stück 8, unter gezieltem Grad-Angriff) gegenüber dem Zustand vor genau diesem einen Versuch strikt verbessert - ein echter Hill-Climb, gradfolgen-erhaltend.
-4. **Gemessen:** R (Schneider u. a. 2011), kritische Toleranz α\\* der Motter-Lai-Kaskade (Stück 9), Epidemieschwelle β_c (Stück 9) - jeweils vor/nach der Härtung - und die Grad-Assortativität
+3. **Tausch in Anlehnung an Schneider u. a. 2011** (`harden_schneider`, PNAS 108(10), 3838-3841): ein Kanten-Doppeltausch wie das Konfigurationsmodell (Stück 7), aber NUR akzeptiert, wenn er den Robustheitsindex R
+   (Stück 8, unter gezieltem Grad-Angriff) gegenüber dem Zustand vor genau diesem einen Versuch strikt verbessert - ein Hill-Climb, gradfolgen-erhaltend. Anders als im Artikel wird nur eine der zwei Neuverbindungen versucht und R an einem Angriff statt im Mittel über viele gemessen.
+4. **Gemessen:** R (Schneider u. a. 2011; bei gleichem Grad fällt der Knoten mit der kleinsten Nummer), kritische Toleranz α\\* der Motter-Lai-Kaskade (Stück 9), Epidemieschwelle β_c (Stück 9) - jeweils vor/nach der Härtung - und die Grad-Assortativität
    (Stück 7) vor/nach Schneiders Härtung als Zwiebelstruktur-Indiz (Wu & Holme 2011).
 5. **Leserichtung:** höheres R = robuster. NIEDRIGERES α\\* = robuster (weniger Sicherheitsspielraum nötig, um einen Kaskadenausbruch zu vermeiden). HÖHERES β_c = robuster (eine Epidemie braucht
    eine größere Ansteckungswahrscheinlichkeit, um sich auszubreiten). Härtung soll also R und β_c anheben, α\\* dagegen senken.
@@ -187,6 +187,8 @@ elif step == 2:
         st.plotly_chart(viz.build_r_sweep(rows, baseline["R"]), width="stretch", key=f"s2_r_{kind}_{seed}_{side}_{blocked}_{nettype}_{n_ba}_{m_ba}_{m0_ba}_{k_barbell}")
     with c2:
         st.plotly_chart(viz.build_alpha_sweep(rows, baseline["alpha"]), width="stretch", key=f"s2_alpha_{kind}_{seed}_{side}_{blocked}_{nettype}_{n_ba}_{m_ba}_{m0_ba}_{k_barbell}")
+        if any(r["alpha"] is None for r in rows):
+            st.caption(f"Fehlende Punkte bei α*: Der Wert liegt über dem Sweep-Bereich bis {max(C.ALPHA_SWEEP):g}.")
     with c3:
         st.plotly_chart(viz.build_beta_sweep(rows, baseline["beta_c"]), width="stretch", key=f"s2_beta_{kind}_{seed}_{side}_{blocked}_{nettype}_{n_ba}_{m_ba}_{m0_ba}_{k_barbell}")
     st.caption("Schneiders Budget-Ebene wird intern in eine Versuchszahl übersetzt (kein Kantenzuwachs bei Schneider, s. „So funktioniert die Messung“/README) - eine grobe, aber "
@@ -221,7 +223,12 @@ else:
     b2.metric(f"Brücken nachher ({C.STRATEGY_LABELS[strategy]})", len(r_after.bridges))
     if kind == "barbell":
         if strategy == "bypass" and budget >= 1:
-            st.success("Barbell + Kritische-Kante-Bypass mit B≥1: die Brücke ist beseitigt (0 Brücken); ihr Endknoten bleibt allerdings ein Artikulationspunkt.")
+            cut = sorted(r_after.articulation)
+            if cut:
+                rest = f"Knoten {', '.join(str(v) for v in cut)} {'bleibt ein' if len(cut) == 1 else 'bleiben'} Trennknoten (Artikulationspunkt): Die Kanten-Schwachstelle ist beseitigt, der Knoten nicht."
+            else:
+                rest = "Bei diesem Budget gibt es auch keinen Trennknoten (Artikulationspunkt) mehr."
+            st.success(f"Barbell + Kritische-Kante-Bypass mit B={budget}: die Brücke ist beseitigt ({len(r_after.bridges)} Brücken). {rest}")
         else:
             st.caption("Für die Barbell-Bypass-Demonstration: Instanz „Barbell-Lehrbuch“, Strategie „Kritische-Kante-Bypass“, Budget ≥ 1 wählen (s. Preset „Barbell-Bypass“).")
 
@@ -243,6 +250,8 @@ st.markdown(
 |---|---|---|
 | **Schneiders Hill-Climb ist ein echter Hill-Climb, kein simuliertes Auskühlen** | Bleibt in einem lokalen Optimum stecken - ein Tausch, der KURZFRISTIG R senkt, aber langfristig einen besseren Zustand freischalten würde, wird nie akzeptiert. | - |
 | **R (Grad-adaptiver Angriff) und α\\*/β_c (Betweenness- bzw. Gradmoment-basiert) messen UNTERSCHIEDLICHE Angriffsmodelle** | Eine Strategie, die R verbessert, verbessert α\\*/β_c nicht zwangsläufig mit (gemessen, s. README "Befunde") - die drei Kennzahlen können sich sogar gegenläufig entwickeln. | - |
+| **Gleichstände im Angriff werden nach der Knotennummer entschieden** | Kleine Unterschiede in R hängen an dieser Regel: Mit anderen Nummerierungen ändern sich Größe und teils Vorzeichen der Wirkung (s. README „Befunde“). | - |
+| **Bypass-Umweg setzt am größeren Endpunkt der Kante an** | Am anderen Ende angesetzt ergeben sich andere Werte (Betriebsnetz, s. README). | - |
 | **Kritische-Kante-Bypass entfernt die belastete Kante NICHT, sondern baut nur einen Umweg** | Auf Netzen ohne nahe Nachbarn (dichte, kleine Instanzen) kann kein Kandidat mehr gefunden werden - die Härtung bricht dann vor Erreichen des Budgets ab (Sonderfall, s. Tests). | - |
 | **"Budget" ist bei Schneider kein Kantenzuwachs** | Die gemeinsame Budget-Achse in Schritt 2 ist für Schneider eine grobe Übersetzung in eine Versuchszahl, keine exakte Kostenäquivalenz (s. Design-Entscheidung README). | - |
 | **Synthetische Instanzen** | Betriebsnetz, skalenfreies Netz und Barbell sind erzeugt, keine echten Infrastrukturdaten. | - |
@@ -259,21 +268,23 @@ with st.expander("📐 Mathematische Formulierung"):
 **Kritische-Kante-Bypass.** B mal wiederholen: Kanten-Betweenness (Brandes 2001) auf dem aktuellen Graphen berechnen, die am höchsten belastete Kante $(u,v)$ finden, einen Nachbarn $w$ von $v$
 mit $w\neq u$ und $(u,w)\notin E$ wählen, Kante $(u,w)$ hinzufügen.
 
-**Schneider u. a. 2011 (PNAS 108(10), 3838-3841).** Kanten-Doppeltausch wie das Konfigurationsmodell (zwei zufällige Kanten $(a,b),(c,d)$ mit vier verschiedenen Knoten, Tausch zu $(a,d),(c,b)$,
+**Tausch in Anlehnung an Schneider u. a. 2011 (PNAS 108(10), 3838-3841).** Kanten-Doppeltausch wie das Konfigurationsmodell (zwei zufällige Kanten $(a,b),(c,d)$ mit vier verschiedenen Knoten, Tausch zu $(a,d),(c,b)$,
 verworfen bei drohender Mehrfachkante), aber nur akzeptiert, wenn der Robustheitsindex $R$ danach STRIKT größer ist als davor:
 
 $$R = \frac{1}{n}\sum_{k=1}^{n} \frac{S(k)}{n}$$
 
-mit $S(k)$ = Größe der größten Komponente nach $k$ Entfernungen unter dem grad-adaptiven Angriff (Cohen u. a. 2001). Abgelehnte Tausche werden exakt rückgängig gemacht.
+mit $S(k)$ = Größe der größten Komponente nach $k$ Entfernungen unter dem grad-adaptiven Angriff (Cohen u. a. 2001; bei gleichem Grad fällt der Knoten mit der kleinsten Nummer). Abgelehnte Tausche werden exakt
+rückgängig gemacht.
 
 **Kritische Toleranz $\alpha^*$ (Motter & Lai 2002).** Kleinstes $\alpha$, ab dem der Ausfall des höchstbelasteten Knotens KEINE Sekundärausfälle mehr auslöst (Kapazität $=(1+\alpha)\cdot$
 Anfangslast).
 
 **Epidemieschwelle $\beta_c=\mu\langle k\rangle/\langle k^2\rangle$ (Pastor-Satorras & Vespignani 2001).** Aus den gemessenen Gradmomenten des GEHÄRTETEN Graphen - Härtung ändert die
-Gradverteilung (außer bei Schneider, der sie exakt erhält) und damit $\beta_c$ in eine Richtung, die von der Instanz abhängt (nicht vorausgesetzt).
+Gradverteilung (außer bei Schneider, der sie exakt erhält) und damit $\beta_c$ in eine Richtung, die von der Instanz abhängt (nicht vorausgesetzt). Das ist die einfachste Mittelfeld-Form (für SIS);
+für SIR auf unkorrelierten Netzen steht im Nenner $\langle k^2\rangle-\langle k\rangle$ (Pastor-Satorras u. a. 2015, Gl. 53): andere Werte, dieselbe Richtung jeder Änderung.
 
 **Zwiebelstruktur (Wu & Holme 2011, Phys. Rev. E 84, 026106).** Hypothese: robuste Netze haben eine radial nach außen abnehmende Gradstruktur mit überproportional vielen Kanten innerhalb
-derselben Schicht - hier über die Grad-Assortativität (Newman 2002) vor/nach Schneiders Härtung gemessen.
+derselben Schicht - hier nur am Indiz der Grad-Assortativität (Newman 2002) vor/nach Schneiders Härtung geprüft. Zwiebelnetze sind assortativ, aber nicht jedes assortative Netz hat Zwiebelform.
 
 **Literatur.** Schneider, C. M., Moreira, A. A., Andrade, J. S., Herrmann, H. J., & Havlin, S. (2011). *Mitigation of malicious attacks on networks.* PNAS 108(10), 3838–3841. Wu, Z.-X., & Holme,
 P. (2011). *Onion structure and network robustness.* Physical Review E 84, 026106. Brandes, U. (2001). *A faster algorithm for betweenness centrality.* Journal of Mathematical Sociology 25(2),

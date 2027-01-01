@@ -7,6 +7,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 import haer_constants as C
+import haer_visualization as viz
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 
@@ -188,3 +189,18 @@ def test_footer_limits_and_literature_are_present():
     assert any("Diese Demo ist Teil des Portfolios von [Sebastian Hanisch](https://sebastianhanisch.net)" in c.value for c in at.caption)
     assert any("Wo die Annahmen enden" in s.value for s in at.subheader)
     assert any("Schneider" in m.value and "Wu" in m.value for e in at.expander for m in e.markdown)
+
+
+def test_comparison_bars_do_not_show_an_undefined_alpha_as_zero():
+    """α* ohne Wert heißt „über dem Sweep-Bereich“, also besonders verwundbar. Als Balken der Höhe 0 sähe es wie der beste Wert aus."""
+    rows = [{"strategy": "random", "alpha": 15.0}, {"strategy": "bypass", "alpha": None}, {"strategy": "schneider", "alpha": 4.0}]
+    bar = viz.build_strategy_comparison_bars(rows, "alpha", 17.0, "Kritische Toleranz α*", "α*").data[0]
+    assert bar.text[1] == "> 20" and bar.y[1] == max(C.ALPHA_SWEEP)
+    assert list(bar.text)[0] == "15.000"
+
+
+@pytest.mark.parametrize("budget, expected", [(1, "Knoten 7 bleibt ein Trennknoten"), (7, "Knoten 7 bleibt ein Trennknoten"), (8, "auch keinen Trennknoten")])
+def test_step4_barbell_message_matches_the_articulation_points(budget, expected):
+    at = _run(step=4, kind_select="barbell", strategy_select="bypass", budget_slider=budget, kbarbell_slider=8)
+    _ok(at)
+    assert any(expected in s.value for s in at.success), [s.value for s in at.success]

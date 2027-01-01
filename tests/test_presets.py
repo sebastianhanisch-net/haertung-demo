@@ -52,9 +52,8 @@ def test_skalenfrei_bypass_fails_despite_targeted_edge_preset_numbers():
     assert a20.alpha_after is None
 
 
-def test_random_shows_a_genuine_tradeoff_preset_numbers():
-    """Zufällige Härtung macht bei diesem Budget/Seed R SCHLECHTER, aber alpha* gleichzeitig BESSER - ein echter Zielkonflikt zwischen zwei Kennzahlen, die unterschiedliche Angriffsmodelle
-    messen (Grad-Angriff fuer R, hoechstbelasteter Knoten/Kaskade fuer alpha*)."""
+def test_random_preset_numbers():
+    """Mit der Gleichstandsregel der Demo sinkt R, alpha* wird besser, beta_c schlechter (dass der R-Rückgang an der Regel hängt, prüft tests/test_limits.py)."""
     settings = ev.Settings(kind="city", side=10, blocked=0.2, nettype="grid", strategy="random", budget=8, n_trials=150, seed=35)
     inst, new_adj, a = ev.analyse(settings)
     assert a.R_after < a.R_before                                 # R wird schlechter

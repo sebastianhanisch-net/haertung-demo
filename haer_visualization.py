@@ -5,6 +5,8 @@ Reihe (schon zweimal als Bug gefunden, s. robustheit-demo/kaskaden-demo)."""
 
 import plotly.graph_objects as go
 
+import haer_constants as C
+
 TEAL, ORANGE, BLUE, RED, PURPLE, GREY, LIGHT, GREEN = "#2F6B65", "#f58518", "#4c78a8", "#e45756", "#7b3fbf", "#b7bec7", "#e8ebee", "#54a24b"
 STRATEGY_COLORS = {"random": GREY, "bypass": ORANGE, "schneider": TEAL}
 
@@ -99,10 +101,15 @@ def build_beta_sweep(rows, beta_before):
 
 def build_strategy_comparison_bars(rows, metric_key, baseline, title, y_title):
     labels = [r["strategy"] for r in rows]
-    values = [r[metric_key] if r[metric_key] is not None else 0.0 for r in rows]
+    # α* ohne Wert heißt „über dem Sweep-Bereich“ (besonders verwundbar): als Balken bis zum oberen Rand mit Schraffur, nicht als 0.
+    ceiling = max(C.ALPHA_SWEEP)
+    missing = ceiling if metric_key == "alpha" else 0.0
+    values = [r[metric_key] if r[metric_key] is not None else missing for r in rows]
+    texts = [f"{r[metric_key]:.3f}" if r[metric_key] is not None else (f"> {ceiling:g}" if metric_key == "alpha" else "–") for r in rows]
+    patterns = ["/" if r[metric_key] is None else "" for r in rows]
     colors = [STRATEGY_COLORS[s] for s in labels]
     fig = go.Figure()
-    fig.add_trace(go.Bar(x=labels, y=values, marker_color=colors, text=[f"{v:.3f}" for v in values], textposition="outside"))
+    fig.add_trace(go.Bar(x=labels, y=values, marker_color=colors, marker_pattern_shape=patterns, text=texts, textposition="outside"))
     top_candidates = values + ([baseline] if baseline is not None else [])
     top = max(top_candidates) * 1.3 if top_candidates and max(top_candidates) > 0 else 1.0
     if baseline is not None:
