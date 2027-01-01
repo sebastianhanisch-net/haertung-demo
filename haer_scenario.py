@@ -1,7 +1,7 @@
 """Drei Instanzen dieser Demo, wortgleich aus `kas_scenario.py`/`rob_scenario.py`/`cen_scenario.py` übernommen. **Betriebsnetz**: ein gestörtes Straßenraster (oder ein Zufallsgraph gleicher
 Kantenzahl) - enge, fast reguläre Gradverteilung, keine echten Hubs. **Skalenfreies Netz** (Barabási-Albert 1999): wenige extrem gut vernetzte Hubs - der Vehikel-Kontrast für alle drei Härtungs-
 strategien (ein Hub-Bypass hebelt anders als ein zufälliges Kantenpaar). **Barbell-Lehrbuch**: die beiden Brückenendknoten sind der einzige Engpass zwischen den beiden Cliquen - der dramatischste
-Lehrbuchfall für `harden_critical_bypass` (schon EINE Bypass-Kante beseitigt den Single Point of Failure vollständig, s. `tests/test_algorithm_base.py`).
+Lehrbuchfall für `harden_critical_bypass` (schon EINE Bypass-Kante beseitigt die Brücke; ein Endknoten bleibt dabei Artikulationspunkt, s. `tests/test_claims.py`).
 
 Knoten sind von 0 bis n-1 durchnummeriert; Kanten (u, v, w) mit u < v, sortiert; w = Länge (nur zur Anzeige, für die Härtung selbst ungewichtet)."""
 

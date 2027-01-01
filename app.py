@@ -59,13 +59,13 @@ wenn er den Robustheitsindex R verbessert - ein gradfolgen-erhaltender Hill-Clim
 )
 st.caption(
     "Kind der Zentralität-, Robustheits- und Kaskaden-Demo (Stücke 6, 8, 9 der Graphen-und-Netzwerke-Reihe). Der Barbell zeigt den dramatischsten Lehrbuchfall: schon EINE Bypass-Kante um die "
-    "Brücke herum beseitigt den Single Point of Failure vollständig (Schritt 4)."
+    "Brücke herum beseitigt die Brücke (der Knoten an ihrem Ende bleibt eine Schwachstelle, Schritt 4)."
 )
 
 with st.expander("So funktioniert die Messung", expanded=True):
     st.markdown(
         """
-1. **Zufällig** (`harden_random`): B neue Kanten zwischen zufälligen, noch nicht benachbarten Knotenpaaren - die naive Referenz ohne jedes Strukturwissen.
+1. **Zufällig** (`harden_random`): bis zu B neue Kanten zwischen zufälligen, noch nicht benachbarten Knotenpaaren - die naive Referenz ohne jedes Strukturwissen.
 2. **Kritische-Kante-Bypass** (`harden_critical_bypass`): B mal wiederholen - die aktuell am stärksten belastete Kante (Kanten-Betweenness, Brandes) finden und einen Umweg über einen Nachbarn
    hinzufügen, der sie entlastet, ohne sie zu entfernen.
 3. **Schneider u. a. 2011** (`harden_schneider`, PNAS 108(10), 3838-3841): ein Kanten-Doppeltausch wie das Konfigurationsmodell (Stück 7), aber NUR akzeptiert, wenn er den Robustheitsindex R
@@ -221,7 +221,7 @@ else:
     b2.metric(f"Brücken nachher ({C.STRATEGY_LABELS[strategy]})", len(r_after.bridges))
     if kind == "barbell":
         if strategy == "bypass" and budget >= 1:
-            st.success("Barbell + Kritische-Kante-Bypass mit B≥1: die Brücke ist vollständig beseitigt (0 Brücken) - der Single Point of Failure existiert nicht mehr.")
+            st.success("Barbell + Kritische-Kante-Bypass mit B≥1: die Brücke ist beseitigt (0 Brücken); ihr Endknoten bleibt allerdings ein Artikulationspunkt.")
         else:
             st.caption("Für die Barbell-Bypass-Demonstration: Instanz „Barbell-Lehrbuch“, Strategie „Kritische-Kante-Bypass“, Budget ≥ 1 wählen (s. Preset „Barbell-Bypass“).")
 
@@ -254,7 +254,7 @@ st.markdown("---")
 with st.expander("📐 Mathematische Formulierung"):
     st.markdown(
         r"""
-**Zufällige Härtung.** B neue Kanten zwischen zufälligen, noch nicht benachbarten Knotenpaaren.
+**Zufällige Härtung.** Bis zu B neue Kanten zwischen zufälligen, noch nicht benachbarten Knotenpaaren.
 
 **Kritische-Kante-Bypass.** B mal wiederholen: Kanten-Betweenness (Brandes 2001) auf dem aktuellen Graphen berechnen, die am höchsten belastete Kante $(u,v)$ finden, einen Nachbarn $w$ von $v$
 mit $w\neq u$ und $(u,w)\notin E$ wählen, Kante $(u,w)$ hinzufügen.

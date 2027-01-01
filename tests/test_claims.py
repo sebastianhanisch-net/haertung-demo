@@ -19,6 +19,7 @@ def test_readme_barbell_bridge_gone_after_bypass():
     adj = A.adjacency(inst.n, inst.edges)
     assert A.low_link(adj).bridges == [(7, 8)]
     assert A.low_link(new_adj).bridges == []
+    assert 7 in A.low_link(new_adj).articulation                   # README/App: der Endknoten der Bruecke bleibt Ausfallpunkt
     assert a.R_before == _approx(0.2500) and a.R_after == _approx(0.2500)
 
 
@@ -56,11 +57,12 @@ def test_readme_skalenfrei_bypass_zero_r_and_undefined_alpha_at_two_budgets():
         assert a.alpha_after is None
 
 
-def test_readme_skalenfrei_schneider_quadruples_robustness_at_high_budget():
+def test_readme_skalenfrei_schneider_lowers_alpha_to_a_quarter_at_high_budget():
     settings = ev.Settings(kind="ba", n_ba=150, m_ba=2, m0_ba=4, strategy="schneider", budget=20, n_trials=400, seed=35)
     inst, new_adj, a = ev.analyse(settings)
     assert a.R_before == _approx(0.1112, abs_tol=0.0001) and a.R_after == _approx(0.1588, abs_tol=0.001)
     assert a.alpha_before == _approx(17.0) and a.alpha_after == _approx(4.0)
+    assert (a.R_after / a.R_before - 1) * 100 == _approx(43.0, abs_tol=0.7)        # README: R steigt um 43 %
     assert a.beta_c_after == a.beta_c_before
 
 
@@ -69,6 +71,9 @@ def test_readme_onion_structure_confirmed_on_random_variant_refuted_on_grid():
     _inst_g, _adj_g, check_grid = ev.onion_check(grid_settings)
     assert check_grid.assort_before == _approx(0.1000) and check_grid.assort_after == _approx(0.0471, abs_tol=0.001)
     assert check_grid.R_before == _approx(0.2055) and check_grid.R_after == _approx(0.2609, abs_tol=0.001)
+
+    _inst_s, _adj_s, check_seed1 = ev.onion_check(ev.Settings(kind="city", side=10, blocked=0.2, nettype="grid", n_trials=800, seed=1))
+    assert check_seed1.assort_after > check_seed1.assort_before      # README: auf dem Raster vom Seed abhaengig
 
     random_settings = ev.Settings(kind="city", side=13, blocked=0.0, nettype="random", n_trials=800, seed=35)
     _inst_r, _adj_r, check_random = ev.onion_check(random_settings)
@@ -86,7 +91,7 @@ def test_readme_onion_structure_negligible_on_ba_and_barbell():
 
 
 def test_readme_bypass_alpha_mean_is_reliably_worse_across_samples():
-    """README: "Bypass verschlechtert alpha* VERLAESSLICH im Mittel ... stabil zwischen +1.6 und +5.2" (delta = alpha_nachher - alpha_vorher, hoeher = schlechter). Hier mit einer eigenen,
+    """README: "Bypass verschlechtert alpha* VERLAESSLICH im Mittel ... je nach Stichprobe etwa +0.9 bis +2.8" (delta = alpha_nachher - alpha_vorher, hoeher = schlechter). Hier mit einer eigenen,
     unabhaengigen Stichprobe nachgerechnet (andere Seeds als in test_evaluation.py, um keinen Zufallstreffer zu verifizieren)."""
     deltas = []
     for i in range(20):
@@ -105,4 +110,4 @@ def test_readme_bypass_alpha_mean_is_reliably_worse_across_samples():
         if alpha_before is not None and alpha_after is not None:
             deltas.append(alpha_after - alpha_before)
     assert len(deltas) >= 10
-    assert statistics.mean(deltas) > 0.0                          # zuverlaessig schlechter (hoeheres alpha*)
+    assert 0.0 < statistics.mean(deltas) < 3.5                    # zuverlaessig schlechter (hoeheres alpha*), Groessenordnung wie in der README

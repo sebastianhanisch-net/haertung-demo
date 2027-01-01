@@ -63,13 +63,13 @@ STEPS = {1: "1 · Härtung in Aktion", 2: "2 · R/α*/β_c über das Budget", 3:
 #   soll alpha* also SENKEN. JE KLEINER beta_c, desto VERWUNDBARER (eine Epidemie kann schon bei kleinerer Ansteckungswahrscheinlichkeit ausbrechen) - Haertung soll beta_c ANHEBEN.
 #
 # BARBELL (k=8) + BYPASS b=1: R/alpha*/beta_c praktisch unveraendert (0.2500->0.2500, 0.0->0.0 - alpha* war schon vorher am Boden, s. kaskaden-demo), ABER die Bruecke (7,8) ist DANACH exakt weg
-#   (low_link findet 0 Bruecken) - der Single Point of Failure ist beseitigt, obwohl die drei geerbten Kennzahlen das kaum zeigen (sie messen etwas anderes als "gibt es noch eine Bruecke").
+#   (low_link findet 0 Bruecken; Knoten 7 bleibt Artikulationspunkt), obwohl die drei geerbten Kennzahlen das kaum zeigen (sie messen etwas anderes als "gibt es noch eine Bruecke").
 # BETRIEBSNETZ (n=100, budget=8/n_trials=150): Schneider verbessert BEIDE Kennzahlen klar (R 0.2055->0.2384 hoeher=besser; alpha* 2.8->0.8 NIEDRIGER=besser) und laesst beta_c EXAKT unveraendert.
 #   Zufall zeigt dagegen einen echten ZIELKONFLIKT: R wird SCHLECHTER (0.2055->0.2026), aber alpha* wird BESSER (2.8->1.8) - UND beta_c wird schlechter (0.0939->0.0880). Bypass bewegt R kaum
 #   (+0.0003) und macht sowohl alpha* (2.8->3.6, schlechter) als auch beta_c (0.0939->0.0854, schlechter) SCHLECHTER, trotz des gezielten Angriffs auf die hoechstbelastete Kante.
 # SKALENFREI (n=150, budget=8 UND budget=20): Bypass aendert R NICHT MESSBAR (0.1112->0.1112, exakt gleich bei BEIDEN Budgets) und macht alpha* UNDEFINIERT (17.0 -> kein Sweep-Wert bis 20.0 reicht
 #   mehr aus, also SCHLECHTER als 17.0) sowie beta_c schlechter - ein robuster NEGATIVER Befund fuer die "gezielte" Strategie auf dem Hub-dominierten Netz. Schneider dagegen verbessert R UND alpha*
-#   klar (budget=20: R 0.1112->0.1588, alpha* 17.0->4.0 - eine Vervierfachung der Robustheit) und laesst beta_c wieder exakt unveraendert.
+#   klar (budget=20: R 0.1112->0.1588, alpha* 17.0->4.0, also auf etwa ein Viertel) und laesst beta_c wieder exakt unveraendert.
 # BETA_C: bleibt unter SCHNEIDER-Haertung in JEDEM gemessenen Fall exakt (nicht nur ungefaehr) unveraendert - beta_c haengt nur von der Gradfolge ab, die Schneider per Konstruktion exakt erhaelt
 #   (Satz, s. tests/test_hardening.py::test_harden_schneider_leaves_beta_c_exactly_invariant). Bei Zufall/Bypass aendert sich beta_c dagegen (neue Kanten aendern Grade) meist zum SCHLECHTEREN.
 # ZWIEBELSTRUKTUR (Wu & Holme 2011, n_trials=800): NUR beim Betriebsnetz-Zufallsgraph (n=169) bestaetigt sich die Hypothese deutlich (Assortativitaet 0.0182->0.1105, +0.0923). Beim reinen Raster
@@ -89,8 +89,8 @@ PRESETS = {
     "Drei-Strategien-Vergleich Skalenfrei (hohes Budget)": {"kind": "ba", "nba": 150, "mba": 2, "m0ba": 4, "strategy": "schneider", "budget": 20, "ntrials": 400, "seed": 35, "step": 3},
 }
 PRESET_HELP = {
-    "Barbell-Bypass (Brücke verschwindet)": "R/α*/β_c ändern sich kaum (0.2500→0.2500, 0.0→0.0) - aber die Brücke (7,8) ist danach exakt weg (0 Brücken statt 1): der Single Point of Failure ist "
-                                             "beseitigt, obwohl die drei geerbten Kennzahlen das kaum zeigen (sie messen etwas anderes als „gibt es noch eine Brücke“).",
+    "Barbell-Bypass (Brücke verschwindet)": "R/α*/β_c ändern sich kaum (0.2500→0.2500, 0.0→0.0) - aber die Brücke (7,8) ist danach exakt weg (0 Brücken statt 1), obwohl die drei geerbten "
+                                             "Kennzahlen das kaum zeigen (sie messen etwas anderes als „gibt es noch eine Brücke“). Knoten 7 bleibt als Ausfallpunkt bestehen.",
     "Schneider gewinnt auf beiden Kennzahlen": "R steigt (0.2055→0.2384, höher=besser) UND α* sinkt (2.8→0.8, niedriger=robuster) gleichzeitig - β_c bleibt dabei EXAKT unverändert (Schneider "
                                                 "erhält die Gradfolge, von der β_c allein abhängt, s. README „Befunde“).",
     "Skalenfrei härten: Bypass versagt trotz Zielkante": "Bypass ändert R auf dem skalenfreien Netz NICHT MESSBAR (0.1112→0.1112, exakt gleich bei B=8 UND B=20) und macht α* SCHLECHTER "
@@ -104,6 +104,6 @@ PRESET_HELP = {
                                                       "Versuchen) - beim reinen Raster geht sie dagegen in die GEGENRICHTUNG (0.100→0.047) trotz klar steigendem R. Kein durchgängiger Befund.",
     "Budget-Sweep Betriebsnetz": "Schneiders R-Kurve steigt sauber monoton mit dem Budget (0.2055→0.2428), während Bypass und Zufall über das Budget NICHT monoton verlaufen (Bypass fällt bei "
                                  "B=25 sogar unter den Wert bei B=17 zurück) - reines Betweenness- bzw. Zufalls-Greedy optimiert nicht direkt für R.",
-    "Drei-Strategien-Vergleich Skalenfrei (hohes Budget)": "Bei hohem Aufwand (B=20/400 Versuche) gewinnt Schneider klar auf BEIDEN Kennzahlen (R 0.1112→0.1588, α* 17.0→4.0, eine Vervierfachung "
+    "Drei-Strategien-Vergleich Skalenfrei (hohes Budget)": "Bei hohem Aufwand (B=20/400 Versuche) gewinnt Schneider klar auf BEIDEN Kennzahlen (R 0.1112→0.1588, α* 17.0→4.0 (auf etwa ein Viertel)"
                                                             "der Robustheit), während Bypass weiterhin exakt 0 R-Wirkung zeigt und α* sogar undefiniert (also schlechter) macht.",
 }
